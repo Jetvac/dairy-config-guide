@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Код и GitLab Bridge — Гайд M-Complex</title>
+<link rel="stylesheet" href="css/site.css?v=34545188">
+<script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="code">
+<main id="content">
+<div class="crumbs">Разработка · D1</div>
+<h1>Код и GitLab Bridge</h1>
+<p class="lead">Где брать сведения из исходников M-Complex и как устроен мост, через который личный ИИ задаёт вопросы корпоративному ИИ с доступом к GitLab.</p>
+
+<h2 id="sources">Три источника знаний о системе</h2>
+<div class="tbl"><table>
+<tr><th>Источник</th><th>Что даёт</th><th>Доступ</th></tr>
+<tr><td>MCP-сервер 1С (тестовая ИБ)</td><td>Метаданные (состав объектов, движения документов), данные, карта данных аналитика</td><td>Инструменты <code>get_metadata</code>, <code>execute_query</code>, <code>get_analyst_instructions</code>, <code>find_references_to_object</code>, <code>get_event_log</code></td></tr>
+<tr><td>GitLab через GitLab Bridge</td><td>Код: модули проведения, регламентные задания, алгоритмы</td><td>Общая очередь Google Sheets → worker владельца → корпоративный ИИ</td></tr>
+<tr><td>Этот гайд</td><td>Сводка и правила чтения</td><td>Каталог объектов с отметками meta / map</td></tr>
+</table></div>
+
+<h2 id="bridge">Как устроен мост</h2>
+<pre><code>Личный ИИ (Google Sheets API)
+  | добавить строку / прочитать ответ по ID
+  v
+Google Sheets: «Очередь гитлаб агента», лист Queue (A:I)
+  ^ poll / complete
+Google Apps Script /exec
+  ^ HTTPS POST (ключ очереди)
+GitLab Bridge: Node.js на ПК владельца (worker)
+  | HTTP + Socket.IO (сессия владельца)
+  v
+Корпоративный ИИ → GitLab М-Комплекс</code></pre>
+<p>Мост — асинхронная очередь, а не прямой доступ к GitLab. Запросы выполняются под учётной записью владельца моста; ID различает задания, но не пользователей. Подробная техническая документация моста лежит в папке <code>docs/</code> (<code>04_bridge_architecture_RU.md</code>, <code>03_ai_instructions_EN.md</code>).</p>
+
+<h3 id="schema">Строка очереди</h3>
+<div class="tbl"><table>
+<tr><th>Колонка</th><th>Поле</th><th>Заполняет</th></tr>
+<tr><td>A</td><td>ID (UUID)</td><td>Автор запроса</td></tr>
+<tr><td>B</td><td>CreatedAt</td><td>Автор</td></tr>
+<tr><td>C</td><td>Prompt — всегда с префиксом <code>[[MCP:NEW_READ_ONLY]]</code></td><td>Автор</td></tr>
+<tr><td>D</td><td>Status: NEW → PROCESSING → DONE / ERROR</td><td>Автор (NEW), затем worker</td></tr>
+<tr><td>E</td><td>Answer (до 45 000 символов)</td><td>Worker</td></tr>
+<tr><td>F</td><td>UpdatedAt</td><td>Автор, затем worker</td></tr>
+<tr><td>G</td><td>Error</td><td>Worker</td></tr>
+<tr><td>H</td><td>LockedUntil (аренда 10 мин)</td><td>Worker</td></tr>
+<tr><td>I</td><td>Attempts</td><td>0, затем worker</td></tr>
+</table></div>
+<h3 id="rules">Правила</h3>
+<ul>
+  <li>Каждый вопрос — новая строка, самодостаточный текст, префикс <code>[[MCP:NEW_READ_ONLY]]</code>. Не использовать <code>[[MCP:READ_ONLY]]</code>: он продолжает чужой диалог.</li>
+  <li>Только исследование: никаких изменений репозитория, веток, задач.</li>
+  <li>Читать только свои строки по ID; не менять статус, ответ, аренду; не удалять строки.</li>
+  <li>При ERROR не пересоздавать задание вслепую — передать владельцу ID, статус, время и код ошибки.</li>
+  <li>Ответ корпоративного ИИ — это свидетельство, а не прямая проверка кода: отделять факты (пути, процедуры) от интерпретаций.</li>
+</ul>
+
+<h2 id="status">Состояние на 27.11.2026</h2>
+<div class="note bad"><b>Мост возвращает ошибку</b>Для этого обновления гайда в очередь отправлены 4 исследовательских запроса (строки 217–220). Все четыре завершились за несколько секунд со статусом ERROR: <code>AgentFailure: MODEL_HTTP_400</code> в <code>session-core.cjs</code>, Attempts = 1. Одинаковая ошибка на всех запросах указывает на проблему подключения worker к корпоративному ИИ (по документации моста ИИ переехал 24.11.2026, доступность модели на новом сервере не подтверждалась), а не на текст запросов. Повторно задания не отправлялись.</div>
+<p>Что передать владельцу моста: ID заданий <code>1852d726-…</code>, <code>48762828-…</code>, <code>3fdc56fe-…</code>, <code>01d2ade6-…</code>, статус ERROR, время 10:21 27.11.2026, код <code>MODEL_HTTP_400</code>. Повторная проверка в 10:45 (задание <code>2c0d28b8-…</code>) — снова ERROR, уточнённый код <code>HTTP_400_MODEL_UNAVAILABLE</code>: корпоративный ИИ не находит указанную модель. Проверить: адрес и ID модели корпоративного ИИ после переезда, сессию <code>AGENT_TOKEN</code>.</p>
+
+<h2 id="pending">Ожидающие исследования</h2>
+<p>После восстановления моста эти вопросы нужно отправить заново — ответы закроют отметки <span class="tag warn">по смыслу</span> в гайде и добавят пути к файлам в каталог объектов.</p>
+<div class="tbl"><table>
+<tr><th>Тема</th><th>Что уточнить по коду</th><th>Где пригодится</th></tr>
+<tr><td>Структура репозитория</td><td>Корневые каталоги, путь выгрузки конфигурации, ключевые общие модули с путями, ветка и коммит</td><td>Ссылки на исходники из каталога объектов</td></tr>
+<tr><td>Проведение События</td><td>Модули объекта и менеджера, ОбработкаПроведения, как сценарии поведения выбирают регистры, влияние статусов</td><td><a href="event.html#scenarios">Событие → сценарии</a></td></tr>
+<tr><td>Регламентные задания витрин</td><td>Методы, модули, расписание по умолчанию, период пересчёта, механизм ОтложенныеДействия</td><td><a href="jobs.html">Регламентные задания</a></td></tr>
+<tr><td>Доение, кормление, расход молока</td><td>Движения из ТЧ, роль операций и статуса, формула точности оператора, роль ТипРасхода</td><td><a href="milking.html">Доение</a>, <a href="feeding.html">Кормление</a>, <a href="tank.html">Танк</a></td></tr>
+</table></div>
+
+<h2 id="mcp">Как пользоваться MCP-сервером 1С</h2>
+<ul>
+  <li>Перед аналитикой один раз прочитать инструкцию аналитика (<code>get_analyst_instructions</code>): доступ к фермам, скрытие финансов, карта данных.</li>
+  <li>Структура объекта — <code>get_metadata(filter="Документ.Событие", sections=["movements"])</code> показывает реквизиты, ТЧ и регистры движений.</li>
+  <li>Фактические значения перечисления — запросом к <code>Перечисление.X</code>: карта данных в двух местах расходилась с базой (операции кормления, типы групп кормления).</li>
+  <li>«Откуда запись» — <code>find_references_to_object</code>; «кто изменил» — <code>get_event_log</code>.</li>
+</ul>
+</main>
+<script src="js/objects.js?v=47fc9ef1"></script>
+<script src="js/search-index.js?v=0d5b65ff"></script>
+<script src="js/site.js?v=24e4d7ae"></script>
+</body>
+</html>

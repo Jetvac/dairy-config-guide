@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каталог объектов — Гайд M-Complex</title>
+<link rel="stylesheet" href="css/site.css?v=34545188">
+<script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="objects">
+<main id="content">
+<div class="crumbs">Справочник · R1</div>
+<h1>Каталог объектов</h1>
+<p class="lead">Технический справочник по ключевым объектам конфигурации: состав полей, кто пишет, как читать, чего избегать и где объект разобран в гайде. Все ссылки вида <code>Документ.Событие</code> на страницах гайда ведут сюда.</p>
+<div class="legend"><span class="k-doc">первичный документ</span><span class="k-hist">история / факт</span><span class="k-view">витрина</span><span class="k-plan">план / намерение</span><span>справочник / служебное</span></div>
+<p class="count"><span class="tag">meta</span> — сверено с метаданными ИБ 27.11.2026; <span class="tag">map</span> — по карте данных аналитика (MCP). В конфигурации всего 248 справочников, 102 документа, 442 регистра сведений, 17 регистров накопления, 305 перечислений; здесь — те, что нужны для работы с данными.</p>
+
+<div class="filters">
+  <input type="search" placeholder="Фильтр по имени, синониму, полю…" data-f aria-label="Фильтр каталога">
+</div>
+<div class="filters" data-types></div>
+<div class="count" data-count></div>
+<div data-list></div>
+</main>
+<script src="js/objects.js?v=47fc9ef1"></script>
+<script src="js/backrefs.js?v=6e5dc7b8"></script>
+<script src="js/search-index.js?v=0d5b65ff"></script>
+<script src="js/site.js?v=24e4d7ae"></script>
+<script>
+(function () {
+  var OBJ = window.OBJECTS || [], BACK = window.BACKREFS || {}, PAGES = window.PAGE_TITLES || {};
+  var KL = window.MC.KIND_LABEL;
+  var TYPES = [["*", "Все"], ["Документ", "Документы"], ["РегистрНакопления", "Регистры накопления"], ["РегистрСведений", "Регистры сведений"], ["Справочник", "Справочники"], ["Перечисление", "Перечисления"], ["РегламентноеЗадание", "Задания"], ["other", "Прочее"]];
+  var known = ["Документ", "РегистрНакопления", "РегистрСведений", "Справочник", "Перечисление", "РегламентноеЗадание"];
+  var type = "*";
+  var list = document.querySelector("[data-list]"), f = document.querySelector("[data-f]"), cnt = document.querySelector("[data-count]");
+  var tb = document.querySelector("[data-types]");
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function codes(s) { return esc(s).split(/,\s*/).map(function (x) { return "<code>" + x + "</code>"; }).join(" "); }
+  function linkNames(s) {
+    // turn names that exist in the catalog into links
+    return esc(s).replace(/[А-ЯЁA-Z][А-Яа-яЁё0-9_]+(\.[А-Яа-яЁё0-9_]+)?/g, function (m) {
+      var hit = OBJ.find(function (o) { return o.n === m || o.n.split(".").pop() === m; });
+      return hit && hit.n.split(".").pop() === m.split(".").pop() ? '<a class="ref k-' + hit.k + '" data-ref="' + hit.n + '" href="#' + encodeURIComponent(hit.n) + '">' + m + "</a>" : m;
+    });
+  }
+  function card(o) {
+    var t = o.n.split(".")[0];
+    var h = '<section class="obj" id="' + esc(o.n) + '"><div class="obj-h"><code>' + esc(o.n) + '</code><span class="s">' + esc(o.s) + '</span>' +
+      '<span class="tag k-' + o.k + '">' + KL[o.k] + '</span><span class="tag">' + (o.src || "") + "</span></div><div class='obj-b'>";
+    if (o.d) h += "<p>" + esc(o.d) + "</p>";
+    h += "<dl>";
+    if (o.f) Object.keys(o.f).forEach(function (k) { h += "<dt>" + esc(k) + "</dt><dd class='fields'>" + codes(o.f[k]) + "</dd>"; });
+    if (o.w) h += "<dt>Кто пишет</dt><dd>" + linkNames(o.w) + "</dd>";
+    if (o.mv) h += "<dt>Движения</dt><dd>" + linkNames(o.mv) + "</dd>";
+    if (o.use) h += "<dt>Как читать</dt><dd>" + esc(o.use) + "</dd>";
+    if (o.no) h += "<dt>Не делать</dt><dd>" + esc(o.no) + "</dd>";
+    var back = BACK[o.n] || [];
+    if (back.length) h += "<dt>В гайде</dt><dd>" + back.map(function (b) { return '<a href="' + b[0] + '">' + esc(PAGES[b[0].split("#")[0]] || b[0]) + (b[1] ? " → " + esc(b[1]) : "") + "</a>"; }).join(" · ") + "</dd>";
+    h += "<dt>Тип</dt><dd>" + esc(t) + "</dd></dl></div></section>";
+    return h;
+  }
+  function render() {
+    var q = (f.value || "").toLowerCase().replace(/ё/g, "е");
+    var rows = OBJ.filter(function (o) {
+      var t = o.n.split(".")[0];
+      if (type !== "*" && (type === "other" ? known.indexOf(t) >= 0 : t !== type)) return false;
+      if (!q) return true;
+      var hay = (o.n + " " + o.s + " " + (o.d || "") + " " + JSON.stringify(o.f || {}) + " " + (o.w || "") + " " + (o.mv || "")).toLowerCase().replace(/ё/g, "е");
+      return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    cnt.textContent = "Показано: " + rows.length + " из " + OBJ.length;
+    list.innerHTML = rows.map(card).join("");
+  }
+  tb.innerHTML = TYPES.map(function (t) { return '<button class="chip' + (t[0] === "*" ? " on" : "") + '" data-t="' + t[0] + '">' + t[1] + "</button>"; }).join("");
+  tb.onclick = function (e) {
+    var b = e.target.closest("[data-t]"); if (!b) return;
+    type = b.dataset.t; [].forEach.call(tb.children, function (c) { c.classList.toggle("on", c === b); }); render();
+  };
+  f.oninput = render;
+  render();
+  if (location.hash) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

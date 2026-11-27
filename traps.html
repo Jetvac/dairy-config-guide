@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Частые ошибки — Гайд M-Complex</title>
+<link rel="stylesheet" href="css/site.css?v=34545188">
+<script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="traps">
+<main id="content">
+<div class="crumbs">Практика · P2</div>
+<h1>Частые ошибки</h1>
+<p class="lead">Сводка ловушек со всех страниц. Каждая из них хотя бы раз давала неверную цифру клиенту.</p>
+
+<h2 id="time">Время и история</h2>
+<div class="trap"><div class="no">Ферма животного на прошлую дату из <code>Животные.ТекущаяФерма</code>.</div><div class="yes">Срез <a data-ref="РегистрСведений.ТекущиеСекцииЖивотных"></a> или ферма факт-регистра.</div></div>
+<div class="trap"><div class="no">Историю восстанавливать по витрине <a data-ref="РегистрСведений.ТекущиеСостоянияЖивотных"></a>.</div><div class="yes">Витрина — только «сейчас»; история — регистры со срезами.</div></div>
+<div class="trap"><div class="no">Свежее событие не видно в витрине — значит, его нет.</div><div class="yes">Витрина пересчитывается заданием; проверьте первичку и сообщите о задержке.</div></div>
+<div class="trap"><div class="no">«За май» подставить прошлый год «из головы».</div><div class="yes">Последний завершённый май от «сегодня» или последний год с данными; год назвать.</div></div>
+
+<h2 id="milk">Молоко</h2>
+<div class="trap"><div class="no">Сложить надой, приход в танк и продажу.</div><div class="yes">Три разные величины: <a data-ref="РегистрНакопления.НадоиСуточные"></a>, <a data-ref="РегистрНакопления.ПриходМолока"></a>, <a data-ref="РегистрНакопления.РасходМолока"></a>.</div></div>
+<div class="trap"><div class="no">Искать документ продажи молока.</div><div class="yes">РасходМолока с ТипРасхода = Продажа.</div></div>
+<div class="trap"><div class="no">305 дней = сумма суточных надоев.</div><div class="yes"><a data-ref="РегистрСведений.СводнаяТаблицаПоНадоям"></a>.</div></div>
+<div class="trap"><div class="no">Остаток молозива = сумма бутылок.</div><div class="yes">Три слоя учёта раздельно (<a href="colostrum.html">Молозиво</a>).</div></div>
+
+<h2 id="repro">Воспроизводство и отёл</h2>
+<div class="trap"><div class="no">CR с одним знаменателем или с тестами, отрезанными периодом.</div><div class="yes">Два знаменателя; тесты по ключу без периода.</div></div>
+<div class="trap"><div class="no">Включить <code>СменаНомераПоследнегоОсеменения</code> в список осеменений.</div><div class="yes">Исключить; это служебные записи.</div></div>
+<div class="trap"><div class="no">Число телят = число событий «Рождение».</div><div class="yes">Рождения — движения; показатели отела — ТелятаКоров + мертворождённые.</div></div>
+<div class="trap"><div class="no">Удой «за 7 дней» на прошлое осеменение из витрины.</div><div class="yes">НадоиСуточные в окне вокруг даты события.</div></div>
+
+<h2 id="events">События</h2>
+<div class="trap"><div class="no">Фильтр по <code>ВидСобытия.Наименование</code>.</div><div class="yes">Тип события, сценарий, настройка фермы или профильный регистр.</div></div>
+<div class="trap"><div class="no">Анализы — из ТЧ Показатели событий.</div><div class="yes"><a data-ref="РегистрСведений.Анализы"></a>.</div></div>
+<div class="trap"><div class="no">Статус «Отменен» у события.</div><div class="yes">У события — «Отменено»; «Отменен» — у документа кормления.</div></div>
+<div class="trap"><div class="no">Заболевание и мероприятие считать фактом лечения.</div><div class="yes">Факт — проведённые события.</div></div>
+
+<h2 id="feeding">Кормление</h2>
+<div class="trap"><div class="no">Операция «Загрузка» или «Раздача» в отборе по документу.</div><div class="yes">Таких операций нет; вид работы — <code>ВидРаботыПриКормлении</code> в регистре.</div></div>
+<div class="trap"><div class="no">Сложить загрузку и разгрузку.</div><div class="yes">Потребление — только Разгрузка, Статус = Выполнен.</div></div>
+<div class="trap"><div class="no">Головы ФинансовыеПоказатели = зоотехническое поголовье.</div><div class="yes">Это кормо-дни; зоотехнические головы — отдельный регистр.</div></div>
+<div class="trap"><div class="no">Усреднить точность оператора по сумме.</div><div class="yes">СРЕДНЕЕ по строкам + весовое отклонение; загрузку и разгрузку отдельно.</div></div>
+
+<h2 id="data">Справочники и доступ</h2>
+<div class="trap"><div class="no">Найти аптечный склад по слову «Лекарственный» в интерфейсе.</div><div class="yes">Он называется «Животноводческий»; отбор — по значению перечисления.</div></div>
+<div class="trap"><div class="no">Не указали ферму — взять ферму по умолчанию.</div><div class="yes">Все доступные (и сказать об этом) или уточнить.</div></div>
+<div class="trap"><div class="no">Доверять, что запрос видит только «свои» фермы.</div><div class="yes">RLS нет; фильтр доступных ферм ставится явно.</div></div>
+<div class="trap"><div class="no">Учесть ошибочно заведённых в поголовье, выбытия, средние.</div><div class="yes">Исключать везде.</div></div>
+<div class="trap"><div class="no">Вывести суммы и цены, если у пользователя скрыты финансы.</div><div class="yes">Денежные поля не запрашивать вовсе; дать натуральные показатели.</div></div>
+<div class="trap"><div class="no">Использовать <a data-ref="РегистрСведений.СостояниеФермПоСекциям"></a> или объекты <code>Удалить*</code>.</div><div class="yes">Устаревшие объекты не являются источником.</div></div>
+</main>
+<script src="js/objects.js?v=47fc9ef1"></script>
+<script src="js/search-index.js?v=0d5b65ff"></script>
+<script src="js/site.js?v=24e4d7ae"></script>
+</body>
+</html>
