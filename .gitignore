@@ -3,3 +3,7 @@ __pycache__/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# local-only material, not part of the guide
+docs/
+_old/
