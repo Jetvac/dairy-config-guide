@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Животное и состояния — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="animal">
@@ -32,6 +33,20 @@
 
 <h2 id="lactation">Лактация</h2>
 <p><code>НомерЛактации</code> — сквозное измерение почти всех зоотехнических регистров. Он растёт при отёле (сценарий <code>УстановкаНомераЛактацииПриОтеле</code>) и может меняться при аборте (<code>СменаНомераЛактацииПриАборте</code>, признак <code>БылаСменаНомераЛактации</code> в <a data-ref="РегистрСведений.Аборты"></a>). Ключ «одно осеменение» — тройка <b>(Животное, НомерЛактации, НомерОсеменения)</b>.</p>
+
+<figure class="dg" data-dg="cycle" data-title="Круг лактации">
+<ol class="dg-data">
+ <li data-k="doc"><b>Отёл</b><span>Номер лактации +1, состояние «Новотельная». <a data-ref="РегистрСведений.ПоказателиОтела"></a></span></li>
+ <li data-k="plan"><b>ПДО</b><span>Период добровольного ожидания: осеменять ещё рано. <a data-ref="РегистрСведений.ПериодыДобровольногоОжидания"></a></span></li>
+ <li data-k="doc"><b>Охота</b><span>Выявлена визуально или датчиком. Факт — <a data-ref="РегистрСведений.ВОхоте"></a></span></li>
+ <li data-k="doc"><b>Осеменение</b><span>Номер осеменения в лактации +1. <a data-ref="РегистрСведений.Осеменения"></a></span></li>
+ <li data-k="doc"><b>Тест</b><span>УЗИ или ректально. «НеСтельная» — снова к охоте. <a data-ref="РегистрСведений.ТестыНаСтельность"></a></span></li>
+ <li data-k="hist"><b>Стельная</b><span>Состояние меняется по результату теста. <a data-ref="РегистрСведений.СостоянияДойногоЖивотного"></a></span></li>
+ <li data-k="doc"><b>Запуск</b><span>Примерно за 60 дней до отёла корову перестают доить. <a data-ref="РегистрСведений.ПереводыВСухостой"></a></span></li>
+ <li data-k="hist"><b>Сухостой</b><span>Отдых до следующего отёла — и круг замыкается.</span></li>
+</ol>
+<figcaption>Нажмите на этап, чтобы остановиться на нём. Ключ одного осеменения — (Животное, НомерЛактации, НомерОсеменения).</figcaption>
+</figure>
 
 <h2 id="states">Состояния дойного животного</h2>
 <p>Перечисление <a data-ref="Перечисление.СостоянияДойногоЖивотного"></a>. История — <a data-ref="РегистрСведений.СостоянияДойногоЖивотного"></a> (периодичность День), текущее — ресурс <code>СостояниеЖивотного</code> витрины.</p>
@@ -80,8 +95,9 @@
 </table></div>
 <p>У каждого показателя есть парный служебный реквизит <code>ПВХ_&lt;Имя&gt;</code>. Фильтры ставят на ресурсы, а не на <code>ПВХ_*</code>.</p>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

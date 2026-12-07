@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Каталог объектов — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="objects">
@@ -13,7 +14,14 @@
 <h1>Каталог объектов</h1>
 <p class="lead">Технический справочник по ключевым объектам конфигурации: состав полей, кто пишет, как читать, чего избегать и где объект разобран в гайде. Все ссылки вида <code>Документ.Событие</code> на страницах гайда ведут сюда.</p>
 <div class="legend"><span class="k-doc">первичный документ</span><span class="k-hist">история / факт</span><span class="k-view">витрина</span><span class="k-plan">план / намерение</span><span>справочник / служебное</span></div>
-<p class="count"><span class="tag">meta</span> — сверено с метаданными ИБ 27.11.2026; <span class="tag">map</span> — по карте данных аналитика (MCP). В конфигурации всего 248 справочников, 102 документа, 442 регистра сведений, 17 регистров накопления, 305 перечислений; здесь — те, что нужны для работы с данными.</p>
+<p class="count">В конфигурации всего 248 справочников, 102 документа, 442 регистра сведений, 17 регистров накопления, 305 перечислений; здесь — те, что нужны для работы с данными.</p>
+
+<section class="gm" id="map" aria-label="Карта связей">
+  <div class="gm-head"><h2>Карта связей</h2><input type="search" list="gm-list" placeholder="Объект: Осеменения, Событие, ТекущиеСостояния…" aria-label="Объект в центре карты"><datalist id="gm-list"></datalist></div>
+  <div class="gm-stage"><svg class="gm-svg" aria-hidden="true"></svg><div class="gm-col gm-in"></div><div class="gm-col gm-mid"></div><div class="gm-col gm-out"></div></div>
+  <div class="gm-legend"><span><i></i>может быть регистратором (по метаданным конфигурации)</span><span><i class="d"></i>обновляет: задание или документ из описания объекта</span><span>Нажмите на объект, чтобы поставить его в центр</span></div>
+  <div class="gm-hist" hidden></div>
+</section>
 
 <div class="filters">
   <input type="search" placeholder="Фильтр по имени, синониму, полю…" data-f aria-label="Фильтр каталога">
@@ -22,17 +30,26 @@
 <div class="count" data-count></div>
 <div data-list></div>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/backrefs.js?v=6e5dc7b8"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/graph.js?v=9a1855f9"></script>
+<script src="js/backrefs.js?v=33fb1bd2"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 <script>
 (function () {
   var OBJ = window.OBJECTS || [], BACK = window.BACKREFS || {}, PAGES = window.PAGE_TITLES || {};
   var KL = window.MC.KIND_LABEL;
-  var TYPES = [["*", "Все"], ["Документ", "Документы"], ["РегистрНакопления", "Регистры накопления"], ["РегистрСведений", "Регистры сведений"], ["Справочник", "Справочники"], ["Перечисление", "Перечисления"], ["РегламентноеЗадание", "Задания"], ["other", "Прочее"]];
-  var known = ["Документ", "РегистрНакопления", "РегистрСведений", "Справочник", "Перечисление", "РегламентноеЗадание"];
+  var TYPES = [["*", "Все"], ["Документ", "Документы"], ["РегистрНакопления", "Регистры накопления"], ["РегистрСведений", "Регистры сведений"], ["Справочник", "Справочники"], ["Перечисление", "Перечисления"], ["РегламентноеЗадание", "Задания"], ["ОбщийМодуль", "Общие модули"], ["other", "Прочее"]];
+  var known = ["Документ", "РегистрНакопления", "РегистрСведений", "Справочник", "Перечисление", "РегламентноеЗадание", "ОбщийМодуль"];
   var type = "*";
+  // layout of the configuration dump in the M-Complex repository (src/cf)
+  var REPO = { "Документ": "Documents", "Справочник": "Catalogs", "РегистрСведений": "InformationRegisters", "РегистрНакопления": "AccumulationRegisters",
+    "Перечисление": "Enums", "Обработка": "DataProcessors", "Отчет": "Reports", "РегламентноеЗадание": "ScheduledJobs", "Роль": "Roles",
+    "Константа": "Constants", "ПланВидовХарактеристик": "ChartsOfCharacteristicTypes", "ОбщийМодуль": "CommonModules" };
+  var MODS = { "Документ": "ObjectModule.bsl, ManagerModule.bsl", "Справочник": "ObjectModule.bsl, ManagerModule.bsl",
+    "РегистрСведений": "RecordSetModule.bsl, ManagerModule.bsl", "РегистрНакопления": "RecordSetModule.bsl, ManagerModule.bsl",
+    "Обработка": "ObjectModule.bsl, ManagerModule.bsl", "Отчет": "ObjectModule.bsl, ManagerModule.bsl" };
   var list = document.querySelector("[data-list]"), f = document.querySelector("[data-f]"), cnt = document.querySelector("[data-count]");
   var tb = document.querySelector("[data-types]");
   function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -47,7 +64,7 @@
   function card(o) {
     var t = o.n.split(".")[0];
     var h = '<section class="obj" id="' + esc(o.n) + '"><div class="obj-h"><code>' + esc(o.n) + '</code><span class="s">' + esc(o.s) + '</span>' +
-      '<span class="tag k-' + o.k + '">' + KL[o.k] + '</span><span class="tag">' + (o.src || "") + "</span></div><div class='obj-b'>";
+      '<span class="tag k-' + o.k + '">' + KL[o.k] + '</span></div><div class="obj-b">';
     if (o.d) h += "<p>" + esc(o.d) + "</p>";
     h += "<dl>";
     if (o.f) Object.keys(o.f).forEach(function (k) { h += "<dt>" + esc(k) + "</dt><dd class='fields'>" + codes(o.f[k]) + "</dd>"; });
@@ -57,6 +74,13 @@
     if (o.no) h += "<dt>Не делать</dt><dd>" + esc(o.no) + "</dd>";
     var back = BACK[o.n] || [];
     if (back.length) h += "<dt>В гайде</dt><dd>" + back.map(function (b) { return '<a href="' + b[0] + '">' + esc(PAGES[b[0].split("#")[0]] || b[0]) + (b[1] ? " → " + esc(b[1]) : "") + "</a>"; }).join(" · ") + "</dd>";
+    var dir = REPO[t];
+    if (dir) {
+      var nm = o.n.split(".").slice(1).join(".");
+      h += "<dt>В репозитории</dt><dd><code>src/cf/" + dir + "/" + esc(nm) + ".xml</code>" +
+        (MODS[t] ? " · модули: <code>src/cf/" + dir + "/" + esc(nm) + "/Ext/</code> (" + MODS[t] + ")" : "") + "</dd>";
+    }
+    if (window.MC_GRAPH && window.MC_GRAPH.has(o.n)) h += '<dt>Связи</dt><dd><a href="#map=' + encodeURIComponent(o.n) + '">Показать на карте связей ↑</a></dd>';
     h += "<dt>Тип</dt><dd>" + esc(t) + "</dd></dl></div></section>";
     return h;
   }
@@ -79,7 +103,85 @@
   };
   f.oninput = render;
   render();
-  if (location.hash) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+  if (location.hash && location.hash.indexOf("#map=") !== 0) { var el = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (el) el.scrollIntoView(); }
+})();
+</script>
+
+<script>
+(function () {
+  var G = window.MC_GRAPH, OBJ = window.OBJECTS || [], KL = window.MC.KIND_LABEL;
+  if (!G) return;
+  var BY = {}; OBJ.forEach(function (o) { BY[o.n] = o; });
+  var root = document.getElementById("map"), inp = root.querySelector("input"), dl = root.querySelector("datalist"),
+      cIn = root.querySelector(".gm-in"), cMid = root.querySelector(".gm-mid"), cOut = root.querySelector(".gm-out"),
+      svg = root.querySelector(".gm-svg"), stage = root.querySelector(".gm-stage"), hist = root.querySelector(".gm-hist");
+  var TL = { "Документ": "документ", "РегистрСведений": "регистр сведений", "РегистрНакопления": "регистр накопления", "РегламентноеЗадание": "регламентное задание", "Справочник": "справочник" };
+  var all = OBJ.filter(function (o) { return G.has(o.n); }).map(function (o) { return o.n; });
+  dl.innerHTML = all.map(function (n) { return '<option value="' + n + '">' + (BY[n] ? BY[n].s : "") + "</option>"; }).join("");
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function kind(n) { var o = BY[n]; if (o) return o.k; return n.indexOf("Документ.") === 0 ? "doc" : "ref"; }
+  function node(e, i) {
+    var o = BY[e.n], t = e.n.split(".")[0];
+    return '<button type="button" class="gm-n k-c-' + kind(e.n) + (o || G.has(e.n) ? "" : " ext") + '" data-n="' + esc(e.n) + '" data-e="' + e.k + '" style="--i:' + i + '">' +
+      esc(e.n.split(".").pop()) + "<small>" + esc(TL[t] || t) + (o ? "" : " · нет в каталоге") + "</small></button>";
+  }
+  var trail = [];
+  function show(n, push) {
+    if (!n) return;
+    var o = BY[n] || { n: n, s: "", k: kind(n) };
+    var ins = (G.IN[n] || []).slice().sort(sorter), outs = (G.OUT[n] || []).slice().sort(sorter);
+    cIn.innerHTML = ins.length ? "<h4>Кто пишет · " + ins.length + "</h4>" + ins.map(node).join("") : '<div class="gm-empty">' + (n.indexOf("Документ.") === 0 ? "Документ вводят пользователи, обмены и план работ." : "Писатели в каталоге не указаны.") + "</div>";
+    cOut.innerHTML = outs.length ? "<h4>Куда пишет · " + outs.length + "</h4>" + outs.map(node).join("") : '<div class="gm-empty">' + (n.indexOf("Регистр") === 0 ? "Это конечная точка: отсюда читают отчёты и витрины." : "Исходящих связей нет.") + "</div>";
+    cMid.innerHTML = '<div class="gm-c k-c-' + o.k + '"><code>' + esc(n) + "</code><b>" + esc(o.s || n.split(".").pop()) + "</b>" +
+      (o.d ? "<p>" + esc(o.d) + "</p>" : "") + '<div class="gm-act"><span class="tag k-' + o.k + '">' + esc(KL[o.k] || "") + "</span>" +
+      (BY[n] ? '<a href="#' + encodeURIComponent(n) + '" data-card>Карточка ↓</a>' : "") + "</div></div>";
+    inp.value = "";
+    inp.placeholder = n.split(".").pop() + " — выбрать другой объект…";
+    if (push !== false) { trail = trail.filter(function (x) { return x !== n; }); trail.push(n); if (trail.length > 6) trail.shift(); }
+    hist.hidden = trail.length < 2;
+    hist.innerHTML = "Недавние:" + trail.slice(0, -1).reverse().map(function (x) { return '<button type="button" data-n="' + esc(x) + '">' + esc(x.split(".").pop()) + "</button>"; }).join("");
+    requestAnimationFrame(draw);
+    if (push !== false) history.replaceState(null, "", "#map=" + encodeURIComponent(n));
+  }
+  function sorter(a, b) { return (a.k === b.k ? 0 : a.k === "reg" ? -1 : 1) || a.n.localeCompare(b.n, "ru"); }
+  function draw() {
+    var r = stage.getBoundingClientRect(), mid = cMid.querySelector(".gm-c");
+    if (!mid || getComputedStyle(svg).display === "none") { svg.innerHTML = ""; return; }
+    var m = mid.getBoundingClientRect(), my = m.top + m.height / 2 - r.top;
+    svg.setAttribute("viewBox", "0 0 " + r.width + " " + r.height);
+    var h = "";
+    function curve(x1, y1, x2, y2, cls, col) {
+      var dx = (x2 - x1) / 2, d = "M" + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2;
+      var len = Math.round(Math.hypot(x2 - x1, y2 - y1) * 1.3);
+      h += '<path class="' + cls + '" d="' + d + '" style="--len:' + len + ';stroke:' + col + '"/>';
+    }
+    cIn.querySelectorAll(".gm-n").forEach(function (b) {
+      var q = b.getBoundingClientRect();
+      curve(q.right - r.left, q.top + q.height / 2 - r.top, m.left - r.left, my, b.dataset.e, getComputedStyle(b).getPropertyValue("--c") || "var(--text-3)");
+    });
+    cOut.querySelectorAll(".gm-n").forEach(function (b) {
+      var q = b.getBoundingClientRect();
+      curve(m.right - r.left, my, q.left - r.left, q.top + q.height / 2 - r.top, b.dataset.e, getComputedStyle(b).getPropertyValue("--c") || "var(--text-3)");
+    });
+    svg.innerHTML = h;
+  }
+  root.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-n]");
+    if (b && !b.classList.contains("ext")) show(b.dataset.n);
+    var c = e.target.closest("[data-card]");
+    if (c) { e.preventDefault(); var el = document.getElementById(decodeURIComponent(c.getAttribute("href").slice(1))); if (el) { el.scrollIntoView({ behavior: "smooth" }); history.replaceState(null, "", c.getAttribute("href")); } }
+  });
+  function pick() { var v = inp.value.trim(); if (!v) return; var hit = all.indexOf(v) >= 0 ? v : all.find(function (n) { return n.split(".").pop().toLowerCase() === v.toLowerCase(); }) || all.find(function (n) { return n.toLowerCase().indexOf(v.toLowerCase()) >= 0; }); if (hit) show(hit); }
+  inp.addEventListener("change", pick);
+  inp.addEventListener("keydown", function (e) { if (e.key === "Enter") pick(); });
+  var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(draw, 120); });
+  function fromHash() {
+    var m = /^#map=(.+)$/.exec(location.hash);
+    if (m) { show(decodeURIComponent(m[1]), false); trail.push(decodeURIComponent(m[1])); root.scrollIntoView({ behavior: "smooth" }); return true; }
+    return false;
+  }
+  window.addEventListener("hashchange", fromHash);
+  if (!fromHash()) show("Документ.РасходМолока", false);
 })();
 </script>
 </body>

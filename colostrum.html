@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Молозиво — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="colostrum">
@@ -14,6 +15,11 @@
 <p class="lead">Первое молоко после отёла. Его качество (Brix) определяет иммунитет телёнка, поэтому учёт ведётся в трёх независимых слоях. Отдельного документа «Молозиво» нет.</p>
 
 <h2 id="layers">Три слоя учёта</h2>
+<div class="flow">
+  <div class="step k-doc"><b>Корова-донор</b>Событие: количество, кондиция, Brix → <a data-ref="РегистрСведений.ПоступлениеМолозива"></a></div><div class="arrow">→</div>
+  <div class="step k-hist"><b>Танк или бутылка</b><a data-ref="РегистрНакопления.ОстаткиМолозива"></a> или <a data-ref="Справочник.БутылкиМолозива"></a></div><div class="arrow">→</div>
+  <div class="step k-doc"><b>Телёнок</b>Событие выпойки → <a data-ref="РегистрСведений.ВыпойкаМолозива"></a></div>
+</div>
 <div class="grid g3">
   <div class="card"><span class="tag k-hist">А. Танк</span><h3>Объём по кондиции</h3><p><a data-ref="РегистрНакопления.ОстаткиМолозива"></a>: Ферма, Склад (танк), КондицияМолозива → Литраж, Масса.</p><p>Пишут <a data-ref="Документ.ПриходМолока"></a> (ТЧ ПоступлениеМолозива), <a data-ref="Документ.РасходМолока"></a>, <a data-ref="Документ.ИнвентаризацияМолока"></a>.</p></div>
   <div class="card"><span class="tag k-hist">Б. Животные</span><h3>От коровы → телёнку</h3><p><a data-ref="РегистрСведений.ПоступлениеМолозива"></a> — Животное = <b>донор</b> (корова).</p><p><a data-ref="РегистрСведений.ВыпойкаМолозива"></a> — Животное = <b>телёнок</b>.</p><p>Пишет <a data-ref="Документ.Событие"></a>.</p></div>
@@ -52,8 +58,9 @@
 <tr><td>В каком отчёте</td><td>ДвижениеМолозива, ДвижениеБутылокМолозива, ВыпойкаБутылокМолозива, ПолученоБутылокМолозива, ПоказателиМолозиваПоОтелам</td></tr>
 </table></div>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

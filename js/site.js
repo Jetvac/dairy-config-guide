@@ -30,7 +30,7 @@
     { id: "questions", href: "questions.html", n: "P1", t: "Как ответить на вопрос" },
     { id: "traps", href: "traps.html", n: "P2", t: "Частые ошибки" },
     { group: "Разработка" },
-    { id: "code", href: "code.html", n: "D1", t: "Код и GitLab Bridge" }
+    { id: "code", href: "code.html", n: "D1", t: "Исходный код" }
   ];
 
   const OBJ = window.OBJECTS || [];
@@ -178,5 +178,5 @@
     if (e.key === "/" && document.activeElement !== q && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); }
   });
 
-  window.MC = { BY, KIND_LABEL, refHref };
+  window.MC = { BY, KIND_LABEL, refHref, NAV };
 })();

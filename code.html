@@ -3,84 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Код и GitLab Bridge — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<title>Исходный код — Гайд M-Complex</title>
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="code">
 <main id="content">
 <div class="crumbs">Разработка · D1</div>
-<h1>Код и GitLab Bridge</h1>
-<p class="lead">Где брать сведения из исходников M-Complex и как устроен мост, через который личный ИИ задаёт вопросы корпоративному ИИ с доступом к GitLab.</p>
+<h1>Исходный код</h1>
+<p class="lead">Где в репозитории лежит конфигурация, как найти модуль любого объекта и с каких общих модулей начинать, если нужно понять, как система считает.</p>
 
-<h2 id="sources">Три источника знаний о системе</h2>
-<div class="tbl"><table>
-<tr><th>Источник</th><th>Что даёт</th><th>Доступ</th></tr>
-<tr><td>MCP-сервер 1С (тестовая ИБ)</td><td>Метаданные (состав объектов, движения документов), данные, карта данных аналитика</td><td>Инструменты <code>get_metadata</code>, <code>execute_query</code>, <code>get_analyst_instructions</code>, <code>find_references_to_object</code>, <code>get_event_log</code></td></tr>
-<tr><td>GitLab через GitLab Bridge</td><td>Код: модули проведения, регламентные задания, алгоритмы</td><td>Общая очередь Google Sheets → worker владельца → корпоративный ИИ</td></tr>
-<tr><td>Этот гайд</td><td>Сводка и правила чтения</td><td>Каталог объектов с отметками meta / map</td></tr>
-</table></div>
-
-<h2 id="bridge">Как устроен мост</h2>
-<pre><code>Личный ИИ (Google Sheets API)
-  | добавить строку / прочитать ответ по ID
-  v
-Google Sheets: «Очередь гитлаб агента», лист Queue (A:I)
-  ^ poll / complete
-Google Apps Script /exec
-  ^ HTTPS POST (ключ очереди)
-GitLab Bridge: Node.js на ПК владельца (worker)
-  | HTTP + Socket.IO (сессия владельца)
-  v
-Корпоративный ИИ → GitLab М-Комплекс</code></pre>
-<p>Мост — асинхронная очередь, а не прямой доступ к GitLab. Запросы выполняются под учётной записью владельца моста; ID различает задания, но не пользователей. Подробная техническая документация моста лежит в папке <code>docs/</code> (<code>04_bridge_architecture_RU.md</code>, <code>03_ai_instructions_EN.md</code>).</p>
-
-<h3 id="schema">Строка очереди</h3>
-<div class="tbl"><table>
-<tr><th>Колонка</th><th>Поле</th><th>Заполняет</th></tr>
-<tr><td>A</td><td>ID (UUID)</td><td>Автор запроса</td></tr>
-<tr><td>B</td><td>CreatedAt</td><td>Автор</td></tr>
-<tr><td>C</td><td>Prompt — всегда с префиксом <code>[[MCP:NEW_READ_ONLY]]</code></td><td>Автор</td></tr>
-<tr><td>D</td><td>Status: NEW → PROCESSING → DONE / ERROR</td><td>Автор (NEW), затем worker</td></tr>
-<tr><td>E</td><td>Answer (до 45 000 символов)</td><td>Worker</td></tr>
-<tr><td>F</td><td>UpdatedAt</td><td>Автор, затем worker</td></tr>
-<tr><td>G</td><td>Error</td><td>Worker</td></tr>
-<tr><td>H</td><td>LockedUntil (аренда 10 мин)</td><td>Worker</td></tr>
-<tr><td>I</td><td>Attempts</td><td>0, затем worker</td></tr>
-</table></div>
-<h3 id="rules">Правила</h3>
-<ul>
-  <li>Каждый вопрос — новая строка, самодостаточный текст, префикс <code>[[MCP:NEW_READ_ONLY]]</code>. Не использовать <code>[[MCP:READ_ONLY]]</code>: он продолжает чужой диалог.</li>
-  <li>Только исследование: никаких изменений репозитория, веток, задач.</li>
-  <li>Читать только свои строки по ID; не менять статус, ответ, аренду; не удалять строки.</li>
-  <li>При ERROR не пересоздавать задание вслепую — передать владельцу ID, статус, время и код ошибки.</li>
-  <li>Ответ корпоративного ИИ — это свидетельство, а не прямая проверка кода: отделять факты (пути, процедуры) от интерпретаций.</li>
+<h2 id="repo">Репозиторий</h2>
+<p>Проект <code>mc_dev/m-complex</code> в корпоративном GitLab, ветка по умолчанию — <code>main</code>. Конфигурация выгружена «в файлы», поэтому каждый объект метаданных — отдельный XML и отдельные модули <code>.bsl</code>.</p>
+<figure class="dg">
+<div class="dg-title">Что где лежит</div>
+<ul class="tree">
+<li><div class="node"><b>m-complex/</b><small>Корень: README, CHANGELOG, сборка и CI (<code>.gitlab-ci.yml</code>, <code>build.*</code>), настройки проверки кода.</small></div>
+ <ul>
+  <li><div class="node"><span class="lvl">src</span><b>src/cf/</b><small>Основная конфигурация: <code>Configuration.xml</code>, <code>VERSION</code> и каталоги типов метаданных на английском — <code>Documents</code>, <code>Catalogs</code>, <code>InformationRegisters</code>, <code>AccumulationRegisters</code>, <code>CommonModules</code>, <code>ScheduledJobs</code>, <code>Enums</code>, <code>Roles</code>…</small></div></li>
+  <li><div class="node"><span class="lvl">src</span><b>src/cfe/</b><small>Расширения конфигурации.</small></div></li>
+  <li><div class="node"><span class="lvl">src</span><b>src/epf/, src/erf/</b><small>Внешние обработки и отчёты.</small></div></li>
+  <li><div class="node"><span class="lvl">src</span><b>src/git_map.md</b><small>Карта репозитория — удобная точка входа для навигации.</small></div></li>
+  <li><div class="node alt"><span class="lvl">qa</span><b>tests/, features/</b><small>Автотесты и сценарии; запуск — <code>test.sh</code>, <code>smoke-test.cmd</code>.</small></div></li>
+ </ul>
+</li>
 </ul>
+</figure>
 
-<h2 id="status">Состояние на 27.11.2026</h2>
-<div class="note bad"><b>Мост возвращает ошибку</b>Для этого обновления гайда в очередь отправлены 4 исследовательских запроса (строки 217–220). Все четыре завершились за несколько секунд со статусом ERROR: <code>AgentFailure: MODEL_HTTP_400</code> в <code>session-core.cjs</code>, Attempts = 1. Одинаковая ошибка на всех запросах указывает на проблему подключения worker к корпоративному ИИ (по документации моста ИИ переехал 24.11.2026, доступность модели на новом сервере не подтверждалась), а не на текст запросов. Повторно задания не отправлялись.</div>
-<p>Что передать владельцу моста: ID заданий <code>1852d726-…</code>, <code>48762828-…</code>, <code>3fdc56fe-…</code>, <code>01d2ade6-…</code>, статус ERROR, время 10:21 27.11.2026, код <code>MODEL_HTTP_400</code>. Повторная проверка в 10:45 (задание <code>2c0d28b8-…</code>) — снова ERROR, уточнённый код <code>HTTP_400_MODEL_UNAVAILABLE</code>: корпоративный ИИ не находит указанную модель. Проверить: адрес и ID модели корпоративного ИИ после переезда, сессию <code>AGENT_TOKEN</code>.</p>
-
-<h2 id="pending">Ожидающие исследования</h2>
-<p>После восстановления моста эти вопросы нужно отправить заново — ответы закроют отметки <span class="tag warn">по смыслу</span> в гайде и добавят пути к файлам в каталог объектов.</p>
+<h2 id="paths">Как найти объект</h2>
+<p>Путь строится из английского имени типа и русского имени объекта. В <a href="objects.html">каталоге объектов</a> у каждой карточки уже есть строка «В репозитории».</p>
+<div class="flow">
+  <div class="step"><b>Тип</b>Документ → <code>Documents</code><br>РегистрСведений → <code>InformationRegisters</code></div><div class="arrow">→</div>
+  <div class="step"><b>Описание</b><code>src/cf/Documents/Событие.xml</code></div><div class="arrow">→</div>
+  <div class="step k-doc"><b>Код</b><code>src/cf/Documents/Событие/Ext/ObjectModule.bsl</code></div>
+</div>
 <div class="tbl"><table>
-<tr><th>Тема</th><th>Что уточнить по коду</th><th>Где пригодится</th></tr>
-<tr><td>Структура репозитория</td><td>Корневые каталоги, путь выгрузки конфигурации, ключевые общие модули с путями, ветка и коммит</td><td>Ссылки на исходники из каталога объектов</td></tr>
-<tr><td>Проведение События</td><td>Модули объекта и менеджера, ОбработкаПроведения, как сценарии поведения выбирают регистры, влияние статусов</td><td><a href="event.html#scenarios">Событие → сценарии</a></td></tr>
-<tr><td>Регламентные задания витрин</td><td>Методы, модули, расписание по умолчанию, период пересчёта, механизм ОтложенныеДействия</td><td><a href="jobs.html">Регламентные задания</a></td></tr>
-<tr><td>Доение, кормление, расход молока</td><td>Движения из ТЧ, роль операций и статуса, формула точности оператора, роль ТипРасхода</td><td><a href="milking.html">Доение</a>, <a href="feeding.html">Кормление</a>, <a href="tank.html">Танк</a></td></tr>
+<tr><th>Что ищете</th><th>Файл</th></tr>
+<tr><td>Проведение документа, обработчики записи</td><td><code>Documents/&lt;Имя&gt;/Ext/ObjectModule.bsl</code></td></tr>
+<tr><td>Функции менеджера документа или регистра</td><td><code>&lt;Тип&gt;/&lt;Имя&gt;/Ext/ManagerModule.bsl</code></td></tr>
+<tr><td>Логика набора записей регистра</td><td><code>InformationRegisters/&lt;Имя&gt;/Ext/RecordSetModule.bsl</code></td></tr>
+<tr><td>Общий модуль</td><td><code>CommonModules/&lt;Имя&gt;/Ext/Module.bsl</code></td></tr>
+<tr><td>Форма</td><td><code>&lt;Тип&gt;/&lt;Имя&gt;/Forms/&lt;Форма&gt;/Ext/Form/Module.bsl</code></td></tr>
+<tr><td>Схема отчёта (СКД)</td><td><code>Reports/&lt;Имя&gt;/Templates/ОсновнаяСхемаКомпоновкиДанных/Ext/Template.xml</code></td></tr>
+<tr><td>Расписание регламентного задания</td><td><code>ScheduledJobs/&lt;Имя&gt;/Ext/Schedule.xml</code></td></tr>
 </table></div>
 
-<h2 id="mcp">Как пользоваться MCP-сервером 1С</h2>
+<h2 id="modules">Ключевые общие модули</h2>
+<p>Прикладной код — модули с префиксом <code>УЖК_</code>. Остальные общие модули в основном относятся к библиотеке стандартных подсистем (БСП).</p>
+<div class="grid g2">
+  <div class="card"><span class="tag k-doc">Проведение</span><h3>Как факт попадает в регистры</h3><p><a data-ref="ОбщийМодуль.УЖК_СценарииПоведения"></a> — карта «сценарий → обработчик» для события.</p><p><a data-ref="ОбщийМодуль.УЖК_ПроведениеДокументов"></a> — общий конвейер записи движений.</p><p><a data-ref="ОбщийМодуль.УЖК_РаботаСПрепаратами"></a>, <a data-ref="ОбщийМодуль.УЖК_РаботаСМероприятими"></a> — препараты и протоколы.</p></div>
+  <div class="card"><span class="tag k-view">Витрины и KPI</span><h3>Что считает система сама</h3><p><a data-ref="ОбщийМодуль.УЖК_ОбщегоНазначенияСервер"></a> — методы регламентных заданий витрин и очереди.</p><p><a data-ref="ОбщийМодуль.УЖК_КлючевыеПоказатели"></a> — KPI фермы. <a data-ref="ОбщийМодуль.УЖК_МониторСостоянияФермыСервер"></a> — монитор. <a data-ref="ОбщийМодуль.УЖК_РаботаСТревогами"></a> — тревоги.</p></div>
+  <div class="card"><span class="tag k-hist">Молоко и корма</span><h3>Процессы фермы</h3><p><a data-ref="ОбщийМодуль.УЖК_НадоиСервер"></a> — надои.</p><p><a data-ref="ОбщийМодуль.УЖК_КормовойУчетСервер"></a>, <a data-ref="ОбщийМодуль.УЖК_КормовойУчетПланКормления"></a>, <a data-ref="ОбщийМодуль.УЖК_КормовойУчетОбменСКормосмесителями"></a> — кормление. <a data-ref="ОбщийМодуль.УЖК_ВетАптекаСервер"></a> — аптека.</p></div>
+  <div class="card"><span class="tag">Обмены и прочее</span><h3>Внешние системы</h3><p><a data-ref="ОбщийМодуль.УЖК_ОбменыСДоильнымиЗалами"></a> — доильные залы и датчики активности.</p><p><a data-ref="ОбщийМодуль.УЖК_СелекцияСервер"></a>, <a data-ref="ОбщийМодуль.УЖК_Генеалогия"></a> — селекция и родословные.</p></div>
+</div>
+
+<h2 id="tours">Разобранные механизмы</h2>
+<div class="tbl"><table>
+<tr><th>Механизм</th><th>Где разобран</th></tr>
+<tr><td>Проведение события: сценарии, обработчики, статусы</td><td><a href="event.html#code">Событие → как проведение устроено в коде</a></td></tr>
+<tr><td>Регламентные задания витрин: методы, расписание, период пересчёта</td><td><a href="jobs.html#views">Регламентные задания</a></td></tr>
+<tr><td>Очередь отложенных действий</td><td><a href="jobs.html#queue">Регламентные задания → очередь</a></td></tr>
+<tr><td>Календарь плана работ</td><td><a href="workplan.html#parts">План работ</a></td></tr>
+</table></div>
+
+<h2 id="search">Как искать в коде</h2>
 <ul>
-  <li>Перед аналитикой один раз прочитать инструкцию аналитика (<code>get_analyst_instructions</code>): доступ к фермам, скрытие финансов, карта данных.</li>
-  <li>Структура объекта — <code>get_metadata(filter="Документ.Событие", sections=["movements"])</code> показывает реквизиты, ТЧ и регистры движений.</li>
-  <li>Фактические значения перечисления — запросом к <code>Перечисление.X</code>: карта данных в двух местах расходилась с базой (операции кормления, типы групп кормления).</li>
-  <li>«Откуда запись» — <code>find_references_to_object</code>; «кто изменил» — <code>get_event_log</code>.</li>
+  <li>Обработчики сценариев в основном названы с опечаткой: <code>ЗапускСценанрияПроведения…</code>. Ищите оба написания.</li>
+  <li>Модуль <code>УЖК_РаботаСМероприятими</code> тоже с пропущенной буквой.</li>
+  <li>Метод регламентного задания указан в его XML-описании, а расписание — отдельно, в <code>Ext/Schedule.xml</code>.</li>
+  <li>Движения пишутся через конвейер <code>УЖК_ПроведениеДокументов</code>, поэтому поиск по <code>Движения.ИмяРегистра</code> часто ничего не находит. Ищите имя регистра целиком.</li>
 </ul>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

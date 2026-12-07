@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="start">
@@ -15,7 +16,6 @@
 <div class="meta-line">
   <span class="pill">Конфигурация 2.1.16.26</span>
   <span class="pill">Платформа 8.3.25</span>
-  <span class="pill">Сверено с метаданными ИБ 27.11.2026</span>
 </div>
 
 <div class="note"><b>Как пользоваться</b>Моноширинные ссылки вроде <a data-ref="Документ.Событие"></a> или <a data-ref="РегистрСведений.Осеменения"></a> ведут в <a href="objects.html">каталог объектов</a>. Там состав полей, кто пишет объект, как его читать и на каких страницах он упоминается. Наведите курсор, чтобы увидеть краткую справку. Цвет подчёркивания показывает роль объекта:</div>
@@ -25,12 +25,25 @@
 <p>M-Complex ведёт молочное стадо. Хозяйство делится на <b>организацию → ферму → двор → секцию</b>. У каждого животного есть карточка, но хозяйственная правда пишется <b>документами</b>. Самый частый документ — <a data-ref="Документ.Событие"></a>: им проводят отёл, осеменение, тест на стельность, лечение, перевод, взвешивание, выбытие.</p>
 <p>Проведённые документы пишут движения в <b>регистры</b>. Регистры отвечают на вопрос «что было на дату». Отдельные <b>витрины</b> отвечают на вопрос «как сейчас»: их пересчитывают регламентные задания, поэтому витрина может отставать от только что проведённого документа.</p>
 
-<div class="flow">
-  <div class="step k-doc"><b>1. Документ</b>Что произошло и кто это ввёл</div><div class="arrow">→</div>
-  <div class="step k-hist"><b>2. Регистр</b>Что было на любую дату</div><div class="arrow">→</div>
-  <div class="step k-view"><b>3. Витрина</b>Как сейчас (после пересчёта)</div><div class="arrow">→</div>
-  <div class="step"><b>4. Отчёт / KPI</b>Что видит пользователь</div>
+<figure class="dg">
+<div class="dg-title">Путь факта через систему</div>
+<div class="stk">
+ <div class="stk-col">
+  <div class="lay k-doc"><b>Документ</b><span>Человек, планшет или обмен вводит факт: <a data-ref="Документ.Событие"></a>, <a data-ref="Документ.Доение"></a>, <a data-ref="Документ.ПроизводствоРаздачаРациона"></a></span></div>
+  <div class="pipe"><i></i>проведение сразу пишет движения</div>
+  <div class="lay k-hist"><b>Регистр</b><span>История: что было на любую дату. Каждая запись помнит свой документ-регистратор.</span></div>
+  <div class="pipe slow"><i></i>регламентное задание: ночью и каждые 5 минут днём</div>
+  <div class="lay k-view"><b>Витрина</b><span>Готовое «как сейчас»: <a data-ref="РегистрСведений.ТекущиеСостоянияЖивотных"></a>, <a data-ref="РегистрСведений.СостояниеФерм"></a></span></div>
+  <div class="pipe"><i></i>чтение</div>
+  <div class="lay"><b>Отчёт, монитор, KPI</b><span>То, что видит пользователь</span></div>
+ </div>
+ <div class="stk-side">
+  <div class="lay k-plan"><b>План</b><span>Мероприятия и план работ создают запланированные события. Это намерение, а не факт.</span></div>
+  <div class="lay"><b>Справочники</b><span>Кто и что: животные, фермы, группы. Только текущие значения, без истории.</span></div>
+ </div>
 </div>
+<figcaption>Синяя точка — проведение, оно мгновенное. Бирюзовая движется медленнее: витрина обновляется по расписанию и может отставать от документа.</figcaption>
+</figure>
 
 <div class="grid g3">
   <div class="card"><span class="tag k-doc">Факт</span><h3>Что произошло</h3><p>Проведённый документ. Для действий с животным это почти всегда <a data-ref="Документ.Событие"></a>. <a data-ref="Документ.Заболевание"></a> и <a data-ref="Документ.Мероприятие"></a> не проводятся — это рамка курса, а шаги делают события.</p></div>
@@ -40,6 +53,7 @@
 
 <h2 id="route">Маршрут по гайду</h2>
 <p>Если вы впервые знакомитесь с системой, пройдите «Основы модели» по порядку, затем откройте нужный процесс. Каждая страница процесса устроена одинаково: как это происходит на ферме → какой документ → какие регистры → как отвечать на типовые вопросы → ловушки.</p>
+<figure class="dg" data-dg="metro" data-title="Карта гайда"></figure>
 <div class="grid g3">
   <a class="route" href="model.html"><span class="n">01</span><b>Как устроены данные</b><span>Документ, регистр, витрина, задание. Активность, «ошибочно заведённые».</span></a>
   <a class="route" href="farm.html"><span class="n">02</span><b>Хозяйство и доступ</b><span>Организация → ферма → двор → секция. Четыре смысла слова «группа». Доступ к фермам.</span></a>
@@ -63,10 +77,10 @@
 <div class="tbl"><table>
 <tr><th>Задача</th><th>Начните с</th><th>Затем</th></tr>
 <tr><td>Отвечаю на вопрос клиента о цифрах</td><td><a href="questions.html">Как ответить на вопрос</a></td><td>Страница процесса, <a href="traps.html">частые ошибки</a></td></tr>
+<tr><td>Ищу, где это в коде</td><td><a href="code.html">Исходный код</a></td><td>Строка «В репозитории» в <a href="objects.html">каталоге</a></td></tr>
 <tr><td>Разбираюсь, откуда взялась запись</td><td><a href="event.html">Событие</a>, <a href="model.html">как устроены данные</a></td><td>Каталог объектов: поле «Кто пишет»</td></tr>
 <tr><td>Витрина не совпадает с документом</td><td><a href="kpi.html">Витрины и KPI</a>, <a href="jobs.html">регламентные задания</a></td><td>Первичка процесса</td></tr>
 <tr><td>Пишу запрос к базе</td><td><a href="objects.html">Каталог объектов</a></td><td><a href="questions.html#rules">правила запросов</a></td></tr>
-<tr><td>Нужен исходный код</td><td><a href="code.html">Код и GitLab Bridge</a></td><td>—</td></tr>
 </table></div>
 
 <h2 id="after">После прохождения вы сможете</h2>
@@ -79,12 +93,10 @@
   <li>Понять, когда витрина отстала, и где проверить первичку.</li>
 </ul>
 
-<h2 id="sources">Откуда эти сведения</h2>
-<p>Структура объектов сверена с метаданными тестовой ИБ через MCP-сервер 27.11.2026 (конфигурация 2.1.16.26, ИБ <code>YAR_KM_TEST_SV</code>). Правила чтения данных взяты из карты данных аналитика, встроенной в тот же сервер. В каталоге у каждого объекта есть отметка <span class="tag">meta</span> (проверено по метаданным) или <span class="tag">map</span> (по карте данных). Ссылки на исходный код появятся после восстановления GitLab Bridge — см. <a href="code.html">Код и GitLab Bridge</a>.</p>
-<p>Прежняя версия сайта сохранена в папке <code>_old/</code> и не используется.</p>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Танк: приход и расход — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="tank">
@@ -30,6 +31,16 @@
 </table></div>
 <p>Также есть регистр <a data-ref="РегистрНакопления.ОтгрузкаМолокаСотрудникам"></a> и задание <code>ЗаполнитьРаспределениеПриходаМолокаПоГруппамКормленияНаДень</code>, которое распределяет приход по группам кормления для витрины <a data-ref="РегистрСведений.ФинансовыеПоказатели"></a> (поле <code>ПриходМолока</code>).</p>
 
+<figure class="dg" data-dg="fan" data-from="Документ.РасходМолока" data-from-label="Расход молока" data-title="Что пишет расход по типу">
+<ul class="dg-data">
+ <li data-g="Продажа и прочие" data-to="РегистрНакопления.РасходМолока|РегистрНакопления.ОстаткиМолока|РегистрСведений.ФинансовыеПоказатели">Расход и уменьшение остатка танка. Для продажи обязателен контрагент; по нему ведётся базисная цена.</li>
+ <li data-g="Сотрудникам" data-to="РегистрНакопления.РасходМолока|РегистрНакопления.ОстаткиМолока|РегистрНакопления.ОтгрузкаМолокаСотрудникам">Плюс отдельное движение отгрузки сотрудникам.</li>
+ <li data-g="Выпойка телят" data-to="РегистрНакопления.РасходМолока|РегистрНакопления.ОстаткиМолока|РегистрНакопления.ОстаткиИнгредиентов">Если включено перемещение молока для выпойки, молоко приходуется как ингредиент на склад кормов.</li>
+ <li data-g="Из танка молозива" data-to="РегистрНакопления.ОстаткиМолозива">Расход молозива уменьшает только его остаток; в РасходМолока он не попадает.</li>
+</ul>
+<figcaption>При включённом контроле остатков документ не проведётся, если расход больше, чем есть в танке.</figcaption>
+</figure>
+
 <h2 id="expense">Типы расхода</h2>
 <p>Отдельного документа продажи нет: продажа — это <a data-ref="Документ.РасходМолока"></a> с <code>ТипРасхода = Продажа</code> и обязательным контрагентом.</p>
 <div class="tbl"><table>
@@ -43,6 +54,17 @@
 </table></div>
 
 <h2 id="buckets">Три суммы молока, которые нельзя складывать</h2>
+<figure class="dg">
+<div class="dg-title">Три разных измерения молока</div>
+<div class="bk">
+ <div class="bk-item"><div class="bk-v"><div class="bk-f" style="--h:88%;--c:color-mix(in srgb,var(--k-hist) 55%,transparent)"></div></div><b>Надой</b><span>сколько дали коровы<br><code>НадоиСуточные</code></span></div>
+ <div class="bk-ne">≠</div>
+ <div class="bk-item"><div class="bk-v"><div class="bk-f split" style="--h:80%;--b:20%;--c:color-mix(in srgb,var(--k-doc) 50%,transparent)"></div></div><b>Приход в танк</b><span>годное + <span style="color:var(--bad)">брак</span><br><code>ПриходМолока</code></span></div>
+ <div class="bk-ne">≠</div>
+ <div class="bk-item"><div class="bk-v"><div class="bk-f" style="--h:60%;--c:color-mix(in srgb,var(--k-view) 55%,transparent)"></div></div><b>Продажа</b><span>расход с типом «Продажа»<br><code>РасходМолока</code></span></div>
+</div>
+<figcaption>Уровни условные. Между надоем и приходом пропадает учёт по животным и появляется брак. Между приходом и продажей — выпойка, своё потребление и остаток в танке.</figcaption>
+</figure>
 <div class="grid g3">
   <div class="card"><span class="tag k-hist">Надой</span><h3>Сколько надоили</h3><p><a data-ref="РегистрНакопления.НадоиСуточные"></a> по животным.</p></div>
   <div class="card"><span class="tag k-hist">Приход</span><h3>Сколько попало в танк</h3><p><a data-ref="РегистрНакопления.ПриходМолока"></a>, годное и брак раздельно.</p></div>
@@ -75,8 +97,9 @@
 <div class="trap"><div class="no">Сложить приход и надой, чтобы «проверить».</div><div class="yes">Сравнивать как два разных показателя и объяснять разницу.</div></div>
 <div class="trap"><div class="no">Считать молозиво в танке остатком молока.</div><div class="yes">Молозиво — <a data-ref="РегистрНакопления.ОстаткиМолозива"></a>, см. <a href="colostrum.html">Молозиво</a>.</div></div>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

@@ -25,6 +25,8 @@
   --toc-w: 220px;
   --top-h: 56px;
   --font: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --ease: cubic-bezier(.2,.7,.2,1);
+  --glow: 0 6px 24px -8px rgba(37,99,235,.35);
   --mono: "JetBrains Mono", ui-monospace, Consolas, "Courier New", monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -113,7 +115,8 @@ li { margin: 3px 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
 
 /* ---------- blocks ---------- */
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px; transition: transform .35s var(--ease), box-shadow .35s, border-color .35s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px -14px rgba(16,24,40,.25); border-color: var(--border-strong); }
 .card > :last-child { margin-bottom: 0; }
 .grid { display: grid; gap: 14px; margin-bottom: 14px; }
 .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -134,15 +137,22 @@ th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom
 th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-3); background: var(--surface-2); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
 
-/* flow diagram made of chips */
-.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; margin: 10px 0 16px; }
-.flow .step { flex: 1 1 140px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; position: relative; }
+/* flow diagram: steps joined by animated connectors (connectors are injected by diagrams.js) */
+.flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px 0; margin: 14px 0 18px; }
+.flow .step { flex: 1 1 120px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; position: relative; transition: border-color .4s, box-shadow .4s, transform .4s var(--ease); }
 .flow .step b { display: block; font-size: 14px; }
-.flow .arrow { align-self: center; color: var(--text-3); font-size: 18px; flex: none; }
+.flow .arrow { align-self: center; color: var(--text-3); font-size: 18px; flex: none; padding: 0 4px; }
 .flow .step.k-doc { border-top: 3px solid var(--k-doc); }
 .flow .step.k-hist { border-top: 3px solid var(--k-hist); }
 .flow .step.k-view { border-top: 3px solid var(--k-view); }
 .flow .step.k-plan { border-top: 3px solid var(--k-plan); }
+.flow .step.lit { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+.flow .link { flex: none; align-self: center; width: 28px; height: 2px; position: relative; margin: 0 2px;
+  background: linear-gradient(90deg, var(--border-strong) 55%, transparent 0) 0 0 / 6px 2px; }
+.flow .link::after { content: ""; position: absolute; right: -3px; top: -4px; border: 5px solid transparent; border-left: 6px solid var(--border-strong); border-right: 0; }
+.flow .link i { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); opacity: 0; animation: travel-x 2.6s var(--ease) infinite; animation-delay: calc(var(--i, 0) * .32s); }
+@keyframes travel-x { 0% { left: -4px; opacity: 0 } 20%, 80% { opacity: 1 } 100% { left: calc(100% - 4px); opacity: 0 } }
+@keyframes travel-y { 0% { top: -4px; opacity: 0 } 20%, 80% { opacity: 1 } 100% { top: calc(100% - 4px); opacity: 0 } }
 
 /* object reference chips (filled by JS) */
 a.ref { font-family: var(--mono); font-size: .85em; background: var(--code-bg); border-radius: 5px; padding: .08em .4em; color: var(--text); border-bottom: 2px solid var(--k-ref); overflow-wrap: anywhere; }
@@ -161,6 +171,7 @@ a.ref.missing { border-bottom: 2px dashed var(--bad); }
 .legend .k-view::before { background: var(--k-view); } .legend .k-plan::before { background: var(--k-plan); }
 
 .hover-card {
+  animation: pop .18s var(--ease);
   position: fixed; z-index: 50; max-width: 380px; background: var(--surface); border: 1px solid var(--border-strong);
   border-radius: 10px; padding: 10px 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.18); pointer-events: none; display: none;
 }
@@ -181,8 +192,8 @@ a.ref.missing { border-bottom: 2px dashed var(--bad); }
 .trap .yes::before { content: "Верно"; display: block; font-size: 11px; font-weight: 700; color: var(--ok); text-transform: uppercase; letter-spacing: .05em; }
 
 /* route cards on index */
-.route { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; color: var(--text); }
-.route:hover { border-color: var(--accent); text-decoration: none; }
+.route { display: block; transition: transform .35s var(--ease), box-shadow .35s, border-color .35s; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; color: var(--text); }
+.route:hover { border-color: var(--accent); text-decoration: none; transform: translateY(-2px); box-shadow: var(--glow); }
 .route b { display: block; margin-bottom: 2px; }
 .route span { color: var(--text-2); font-size: 14px; }
 .route .n { font-family: var(--mono); font-size: 12px; color: var(--accent); }

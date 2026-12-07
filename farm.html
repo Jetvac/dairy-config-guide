@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Хозяйство и доступ — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="farm">
@@ -14,12 +15,18 @@
 <p class="lead">Из чего состоит площадка, где на ней стоит животное и какие фермы пользователь вообще имеет право видеть.</p>
 
 <h2 id="tree">Иерархия площадки</h2>
-<div class="flow">
-  <div class="step"><b>Организация</b><a data-ref="Справочник.Организации"></a><br>Юрлицо. Много ферм.</div><div class="arrow">→</div>
-  <div class="step"><b>Ферма</b><a data-ref="Справочник.Фермы"></a><br>Площадка учёта.</div><div class="arrow">→</div>
-  <div class="step"><b>Двор</b><a data-ref="Справочник.Дворы"></a><br>Коровник; владелец — ферма.</div><div class="arrow">→</div>
-  <div class="step"><b>Секция</b><a data-ref="Справочник.Секции"></a><br>Загон; владелец — двор.</div>
-</div>
+<figure class="dg">
+<div class="dg-title">Иерархия площадки</div>
+<ul class="tree">
+<li><div class="node"><span class="lvl">1</span><b>Организация</b><a data-ref="Справочник.Организации"></a><small>Юрлицо. У него может быть много ферм.</small></div>
+ <ul><li><div class="node"><span class="lvl">2</span><b>Ферма</b><a data-ref="Справочник.Фермы"></a><small>Площадка учёта. Хранит настройки: какой вид события считать отёлом, нормативы стельности и сухостоя.</small></div>
+  <ul><li><div class="node"><span class="lvl">3</span><b>Двор</b><a data-ref="Справочник.Дворы"></a><small>Коровник. Владелец — ферма.</small></div>
+   <ul><li><div class="node"><span class="lvl">4</span><b>Секция</b><a data-ref="Справочник.Секции"></a><small>Загон. Владелец — двор. Здесь «стоит» животное.</small></div></li>
+       <li><div class="node alt"><span class="lvl">4</span><b>Домик</b><small>Секция с признаком <code>ЭтоДомик</code> — индивидуальный домик для телёнка.</small></div></li></ul>
+  </li></ul>
+ </li></ul>
+</li></ul>
+</figure>
 <p>У фермы одна организация (реквизит <code>Фермы.Организация</code>, может быть пустым). Ферма хранит настройки, от которых зависит учёт:</p>
 <ul>
   <li><code>ВидСобытияРегистрацииОтела</code> и <code>ВидСобытияРегистрацииРождения</code> — какие виды событий считаются отёлом и рождением на этой ферме;</li>
@@ -95,8 +102,9 @@
 <h2 id="finance">Скрытие финансовых данных</h2>
 <p>Роль <a data-ref="Роль.СкрытиеФинансовыхДанных"></a> скрывает от пользователя цены, суммы, себестоимость, ДССК/IOFC, рентабельность, стоимостные поля кормления и молока и финансовые KPI. Роль назначается через группы доступа и профили, поэтому проверять её нужно по связке <code>ГруппыДоступа → ПрофилиГруппДоступа.Роли → ИдентификаторыОбъектовМетаданных</code>, а не по имени пользователя. При скрытых финансах денежные поля не запрашиваются вовсе; натуральные показатели (кг, СВ, кормо-дни) доступны.</p>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

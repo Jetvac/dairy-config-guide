@@ -1,0 +1,17 @@
+# M-Complex guide (static site). Managed by guide-site/deploy — separate from the MCP panel config.
+http://141.105.70.171 {
+	root * /var/www/guide
+	file_server
+	encode gzip
+
+	# internal guide: keep it out of search engines
+	header X-Robots-Tag "noindex, nofollow"
+	header X-Content-Type-Options nosniff
+	header -Server
+
+	# pages always revalidate; css/js carry ?v=hash and can be cached
+	@pages path *.html /
+	header @pages Cache-Control "no-cache"
+	@assets path *.css *.js
+	header @assets Cache-Control "public, max-age=2592000"
+}

@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ветеринария и анализы — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="vet">
@@ -20,6 +21,13 @@
   <div class="step k-plan"><b>Мероприятие</b><a data-ref="Документ.Мероприятие"></a><br>Протокол по шаблону</div><div class="arrow">→</div>
   <div class="step k-doc"><b>Событие</b><a data-ref="Документ.Событие"></a><br>Выполненная процедура</div>
 </div>
+<figure class="dg" data-dg="player" data-title="Курс лечения: от диагноза до исхода"><ol class="dg-data">
+  <li><b>Диагноз.</b> Ветврач создаёт <a data-ref="Документ.Заболевание"></a>: животное, болезнь, дата. Документ не проводится, но сразу пишет кэш <a data-ref="РегистрСведений.Заболевания"></a>.</li>
+  <li><b>Протокол.</b> По шаблону <a data-ref="Справочник.ШаблоныМероприятий"></a> создаётся <a data-ref="Документ.Мероприятие"></a> — курс с шагами по дням. Статус идёт Создано → ВРаботе. Протокол можно запустить и из события (сценарий <code>ЗапускПротоколаЛечения</code>).</li>
+  <li><b>Шаги курса.</b> Каждый шаг — задача плана работ. Выполненный шаг — проведённое <a data-ref="Документ.Событие"></a> с <code>Заболевание</code>, <code>Мероприятие</code> и <code>КодШагаМероприятия</code>. ТЧ Препараты списывает лекарства с аптечного склада в <a data-ref="РегистрНакопления.ТоварыНаСкладах"></a>.</li>
+  <li><b>Браковка.</b> Препарат с каренцией задаёт дни <code>БраковкаМолока</code> / <code>БраковкаМяса</code>. Запрет пишется в <a data-ref="РегистрСведений.БраковкаПродукции"></a>, и молоко коровы уходит в танк как брак.</li>
+  <li><b>Завершение и исход.</b> Сценарии <code>ЗавершениеСхемыЛечения</code> и <code>РегистрацияРезультатаСхемыЛечения</code> закрывают курс; исход попадает в <code>РезультатСхемыЛечения</code> кэша заболеваний. Регламенты проверяют, что курсы закрыты корректно.</li>
+</ol></figure>
 <div class="tbl"><table>
 <tr><th>Объект</th><th>Проводится?</th><th>Что хранит</th></tr>
 <tr><td>Шаблон мероприятия</td><td>—</td><td>Тип (Вакцинация, Синхронизация, Запуск, Лечение, Профилактика, Прочее), шаги, препараты, показатели. Без животного.</td></tr>
@@ -74,8 +82,9 @@
 <tr><td>Исход лечения</td><td><code>РезультатСхемыЛечения</code> в Заболевания; перечисление ИсходыЛечения</td></tr>
 </table></div>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 </body>
 </html>

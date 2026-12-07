@@ -4,63 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Как ответить на вопрос — Гайд M-Complex</title>
-<link rel="stylesheet" href="css/site.css?v=34545188">
+<link rel="stylesheet" href="css/site.css?v=9b7f0fbd">
+<link rel="stylesheet" href="css/visuals.css?v=e32f96db">
 <script>try{var t=localStorage.getItem("mc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body data-page="questions">
 <main id="content">
 <div class="crumbs">Практика · P1</div>
 <h1>Как ответить на вопрос</h1>
-<p class="lead">Выберите тип вопроса — получите источник, приём и ловушку. Ниже — общий порядок работы и правила запросов к базе.</p>
+<p class="lead">Найдите вопрос — получите источник, приём, ловушку и, для частых вопросов, готовый запрос. Ниже — общий порядок работы и правила запросов к базе.</p>
 
 <h2 id="router">Вопрос → источник</h2>
-<div class="card router">
-  <label>Тема<select data-topic></select></label>
-  <label>Вопрос<select data-q2></select></label>
-  <div class="answer" data-out></div>
+<div class="rt">
+  <div class="rt-bar"><input type="search" class="rt-search" placeholder="Найти вопрос: надои, CR, выбытия, остаток…" aria-label="Поиск вопроса"><span class="rt-count"></span></div>
+  <div class="rt-chips" role="tablist" aria-label="Темы"></div>
+  <div class="rt-body">
+    <ul class="rt-list" aria-label="Вопросы"></ul>
+    <div class="answer rt-ans" aria-live="polite"></div>
+  </div>
 </div>
+<p class="rt-legend"><span class="rt-badge">SQL</span> — у вопроса есть готовый запрос: пакет целиком, вместе с шагом доступа к фермам. Его можно вставить в консоль запросов и выполнить, подставив параметры.</p>
 
 <h2 id="table">Вся таблица</h2>
 <div class="tbl" data-all></div>
 
 <h2 id="order">Порядок работы</h2>
-<ol>
+<figure class="dg" data-dg="player" data-title="Порядок работы с вопросом"><ol class="dg-data">
   <li><b>Доступ.</b> Какие фермы и организации пользователь видит (<a href="farm.html#access">доступ к фермам</a>), скрыты ли финансы. Названная ферма недоступна — ответ «недоступно» без чтения фактов.</li>
   <li><b>Объект в вопросе.</b> Неизвестное имя — сначала организации, потом фермы, потом один сводный поиск по дворам, секциям, складам и группам кормления.</li>
   <li><b>Момент.</b> На дату, в момент события или сейчас (<a href="model.html#clocks">три часа</a>).</li>
   <li><b>Источник.</b> По таблице выше; субъект с полем Ферма — для фильтра.</li>
   <li><b>Один пакет.</b> Связанные выборки — одним пакетным запросом с временными таблицами; константы (год, свежесть, флаги) — полем итоговой выборки.</li>
   <li><b>Ответ.</b> Цифра первой фразой, таблица при разбивке. Период больше 31 дня — по месяцам с итогом. Оговорки — только значимые: нет фильтра ферм, скрыты финансы, витрина могла отстать.</li>
-</ol>
+</ol></figure>
 
 <h2 id="rules">Правила запросов 1С</h2>
 <div class="tbl"><table>
 <tr><th>Правило</th><th>Почему</th></tr>
 <tr><td>Только 1С-функции: СУММА, СРЕДНЕЕ, КОЛИЧЕСТВО, МИНИМУМ, МАКСИМУМ, ЕСТЬNULL, ВЫБОР…КОНЕЦ, ДОБАВИТЬКДАТЕ, НАЧАЛОПЕРИОДА</td><td>МАКС, COUNT, ISNULL, CASE, СТРОКА(), ПРЕДСТАВЛЕНИЕ() не существуют</td></tr>
 <tr><td>Полное имя объекта: <code>РегистрСведений.X</code>, <code>Документ.X</code></td><td>Без типа объект не найдётся</td></tr>
-<tr><td>Псевдонимы не короче трёх символов и не совпадают с именами полей (не <code>КАК Ферма</code>, не <code>КАК И</code>)</td><td>Шлюз MCP отклоняет такие запросы</td></tr>
-<tr><td>Даты — только параметрами ISO; нет ТЕКУЩАЯДАТА() и литералов ДАТАВРЕМЯ</td><td>«Сегодня» берётся из контекста</td></tr>
-<tr><td>«с Д1 по Д2» — обе даты включительно: <code>Д1T00:00:00 … Д2T23:59:59</code></td><td>Договорённость в ответах</td></tr>
+<tr><td>«с Д1 по Д2» — обе даты включительно: <code>Д1T00:00:00 … Д2T23:59:59</code></td><td>Иначе теряется последний день периода</td></tr>
 <tr><td>Скалярный подзапрос в списке полей запрещён</td><td>Синтаксическая ошибка; используйте агрегатную ВТ и соединение ПО ИСТИНА</td></tr>
 <tr><td>Строку ИТОГО — через <code>ИТОГИ … ПО ОБЩИЕ</code>; после <code>КОЛИЧЕСТВО(*) КАК Голов</code> — <code>ИТОГИ СУММА(Голов)</code></td><td><code>ИТОГИ КОЛИЧЕСТВО(*)</code> вернёт число групп, а не голов</td></tr>
 <tr><td>ОБЪЕДИНИТЬ — одинаковые типы по позициям</td><td>Нельзя смешивать ссылку и строку «ИТОГО»</td></tr>
 <tr><td>Подчинённые регистры — <code>Активность = ИСТИНА</code>; независимые — без</td><td>См. <a href="model.html#registrar">подчинённые регистры</a></td></tr>
 <tr><td>Значения перечислений — точные имена метаданных</td><td>«дойные» → <code>ТипыГруппКормления.ДойныеКоровы</code>; см. <a href="objects.html">каталог</a></td></tr>
-<tr><td>Ссылки в параметрах — через <code>{"_objectRef": true, …}</code></td><td>Не подставлять строки</td></tr>
 </table></div>
 
 <h2 id="year">Неполная дата</h2>
 <p>«За май» без года: если «сегодня» известно — последний завершённый май; если нет — последний год, в котором у субъекта есть данные. Выбранный год обязательно называть в ответе. День недели без «сегодня» — опора по максимальной дате лёгкой первички (приход молока или суточные надои) в том же пакете.</p>
 </main>
-<script src="js/objects.js?v=47fc9ef1"></script>
-<script src="js/search-index.js?v=0d5b65ff"></script>
-<script src="js/site.js?v=24e4d7ae"></script>
+<script src="js/objects.js?v=a477f310"></script>
+<script src="js/search-index.js?v=d3b09f86"></script>
+<script src="js/site.js?v=487a9897"></script>
+<script src="js/queries.js?v=684b5eb8"></script>
+<script src="js/diagrams.js?v=b569029a"></script>
 <script>
 (function () {
   // [тема, вопрос, источник (имена объектов через |), приём, ловушка, страница]
   var R = [
     ["Стадо", "Поголовье фермы на дату", "РегистрСведений.СостояниеФерм", "СрезПоследних(&Дата, Ферма = &Ферма); головы по статусам", "Не использовать СостояниеФермПоСекциям", "herd.html#headcount"],
     ["Стадо", "Поголовье сейчас по секциям", "РегистрСведений.ТекущиеСостоянияЖивотных", "Агрегат витрины; Архивное = Ложь, ОшибочноЗаведенное = Ложь", "Витрина может отставать от свежих событий", "herd.html#headcount"],
+    ["Стадо", "Поголовье сейчас по состояниям", "РегистрСведений.ТекущиеСостоянияЖивотных", "КОЛИЧЕСТВО(*) по СостояниеЖивотного; НЕ Архивное, НЕ ОшибочноЗаведенное", "Витрина может отставать от свежих событий", "animal.html#categories"],
     ["Стадо", "Кто был дойной/сухостойной на дату", "РегистрСведений.СостоянияДойногоЖивотного|РегистрСведений.ТекущиеСекцииЖивотных", "Срезы на дату; фильтр фермы по ферме среза", "Не витрина", "animal.html#categories"],
     ["Стадо", "Выбытия за период", "РегистрСведений.ВыбытияЖивотных", "По ДатаВыбытия, группировка по СпособВыбытия.ТипВыбытия", "Исключить ОшибочноЗаведенное", "herd.html#out"],
     ["Стадо", "Вес и привес", "РегистрСведений.ВесЖивотного", "Срез или обороты по датам взвешивания", "Не только ВесПоследний витрины", "herd.html#weight"],
@@ -82,8 +87,8 @@
     ["Молоко", "Брак и потери", "РегистрНакопления.ПриходМолока", "Брак / (брак + годное)", "Не считать потери дважды через РасходМолока", "tank.html#defect"],
     ["Молоко", "Молозиво: остаток, от коровы, телёнку, бутылки", "РегистрНакопления.ОстаткиМолозива|РегистрСведений.ПоступлениеМолозива|РегистрСведений.ВыпойкаМолозива|РегистрСведений.БутылкиМолозиваПоСтатусам", "Три слоя раздельно", "Донор ≠ телёнок; танк ≠ бутылки", "colostrum.html#layers"],
     ["Кормление", "Потребление СВ по группам, СВ на голову", "РегистрСведений.ФинансовыеПоказатели", "СУММА(ПотреблениеСВ) / СУММА(КоличествоГолов)", "Натуральные поля доступны и при скрытых финансах", "feeding.html#economics"],
-    ["Кормление", "Скормлено по документу / ингредиенту", "РегистрНакопления.Кормление", "Разгрузка + Статус документа = Выполнен", "Не складывать Загрузку и Разгрузку", "feeding.html#questions"],
-    ["Кормление", "Точность оператора", "РегистрНакопления.Кормление", "Основная таблица × документ; СРЕДНЕЕ; Оператор × ВидРаботы", "Неаддитивный процент", "feeding.html#accuracy"],
+    ["Кормление", "Скормлено по документу / ингредиенту", "РегистрНакопления.Кормление", "Разгрузка + СтатусДокумента = Выполнен (основная таблица)", "Не складывать Загрузку и Разгрузку", "feeding.html#questions"],
+    ["Кормление", "Точность оператора", "РегистрНакопления.Кормление", "Основная таблица, СтатусДокумента = Выполнен; СРЕДНЕЕ; Оператор × ВидРаботы", "Неаддитивный процент", "feeding.html#accuracy"],
     ["Кормление", "План кормления", "РегистрСведений.ТекущийПланКормления|РегистрСведений.ПланКормления", "Текущий — для «сейчас»", "Стоимостные поля — финансы", "feeding.html#plan"],
     ["Кормление", "Остатки кормов", "РегистрНакопления.ОстаткиИнгредиентов", "Остатки(&Дата)", "Суммы — финансы", "feeding.html#stock"],
     ["Кормление", "ДССК / IOFC / конверсия", "РегистрСведений.ФинансовыеПоказатели", "МолокоМинусКорма или KPI; уточнить базу", "Скрывается ролью", "feeding.html#economics"],
@@ -97,22 +102,72 @@
     ["План и KPI", "Прогноз стада, план > 7 мес.", "Обработка.ОтчетОборотСтада_v2", "Подсказать инструмент; не считать запросами", "—", "kpi.html#forecast"],
     ["Финансы", "Затраты и себестоимость", "РегистрНакопления.ЗатратыПоЖивотному|РегистрНакопления.Себестоимость", "Только при не скрытых финансах", "Роль СкрытиеФинансовыхДанных", "kpi.html#finance"]
   ];
-  var KL = window.MC.KIND_LABEL, BY = window.MC.BY;
+  var BY = window.MC.BY, QS = window.MC_Q || {};
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function ref(n) { var o = BY.get(n); return '<a class="ref k-' + (o ? o.k : "ref") + '" data-ref="' + n + '" href="objects.html#' + encodeURIComponent(n) + '">' + n.split(".").pop() + "</a>"; }
-  var topics = []; R.forEach(function (r) { if (topics.indexOf(r[0]) < 0) topics.push(r[0]); });
-  var ts = document.querySelector("[data-topic]"), qs = document.querySelector("[data-q2]"), out = document.querySelector("[data-out]");
-  ts.innerHTML = topics.map(function (t) { return "<option>" + t + "</option>"; }).join("");
-  function fillQ() {
-    qs.innerHTML = R.map(function (r, i) { return r[0] === ts.value ? '<option value="' + i + '">' + r[1] + "</option>" : ""; }).join("");
-    show();
+  var GATE = window.MC_Q_GATE || "";
+  function codeHtml(q) { return GATE && q.indexOf(GATE) === 0 ? '<span class="rt-gate">' + esc(GATE) + "</span>" + esc(q.slice(GATE.length)) : esc(q); }
+  function norm(t) { return t.toLowerCase().replace(/ё/g, "е"); }
+  var root = document.querySelector(".rt"), inp = root.querySelector(".rt-search"), chips = root.querySelector(".rt-chips"),
+      list = root.querySelector(".rt-list"), ans = root.querySelector(".rt-ans"), cnt = root.querySelector(".rt-count");
+  var topics = ["Все"]; R.forEach(function (r) { if (topics.indexOf(r[0]) < 0) topics.push(r[0]); });
+  var topic = "Все", cur = -1;
+  chips.innerHTML = topics.map(function (t) { return '<button type="button" role="tab" data-t="' + t + '">' + t + "</button>"; }).join("");
+  function hay(r) { return norm(r.slice(0, 5).join(" ")); }
+  function visible() {
+    var words = norm(inp.value).split(/\s+/).filter(Boolean);
+    return R.map(function (r, i) { return i; }).filter(function (i) {
+      var r = R[i]; if (topic !== "Все" && r[0] !== topic) return false;
+      var h = hay(R[i]); return words.every(function (w) { return h.indexOf(w) >= 0; });
+    });
   }
-  function show() {
-    var r = R[+qs.value]; if (!r) return;
-    out.innerHTML = "<p><b>Источник:</b> " + r[2].split("|").map(ref).join(", ") + "</p><p><b>Приём:</b> " + r[3] + "</p><p><b>Ловушка:</b> " + r[4] + "</p><p><a href='" + r[5] + "'>Подробнее →</a></p>";
+  function draw() {
+    chips.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.t === topic ? "true" : "false"); });
+    var v = visible();
+    cnt.textContent = v.length + " из " + R.length;
+    list.innerHTML = v.length ? v.map(function (i) {
+      var r = R[i];
+      return '<li><button type="button" data-i="' + i + '"' + (i === cur ? ' aria-current="true"' : "") + '><span class="rt-t">' + r[1] + "</span>" +
+        '<span class="rt-m">' + r[0] + (QS[r[1]] ? ' <span class="rt-badge">SQL</span>' : "") + "</span></button></li>";
+    }).join("") : '<li class="rt-empty">Ничего не нашлось. Попробуйте другое слово или посмотрите <a href="objects.html">каталог объектов</a>.</li>';
+    if (v.length && v.indexOf(cur) < 0) show(v[0], true);
   }
-  ts.onchange = fillQ; qs.onchange = show; fillQ();
+  function show(i, quiet) {
+    cur = i; var r = R[i], t = QS[r[1]];
+    list.querySelectorAll("button").forEach(function (b) { b.toggleAttribute("aria-current", +b.dataset.i === i); });
+    var h = "<h3>" + r[1] + '</h3><div class="rt-src"><span class="rt-lbl">Источник</span>' + r[2].split("|").map(ref).join(" ") + "</div>" +
+      '<div class="rt-grid"><div class="rt-how"><span class="rt-lbl">Приём</span>' + r[3] + '</div><div class="rt-trap"><span class="rt-lbl">Ловушка</span>' + r[4] + "</div></div>";
+    if (t) h += '<div class="rt-q"><div class="rt-qh"><b>Готовый запрос</b><span>Параметры: <code>&amp;Пользователь</code>' + (t.p !== "—" ? ", " + esc(t.p) : "") +
+      '</span><button type="button" class="copy">Копировать</button></div><pre><code>' + codeHtml(t.q) + '</code></pre><p class="rt-note">' + esc(t.n) + "</p></div>";
+    h += '<p class="rt-more"><a href="' + r[5] + '">Подробнее на странице →</a> <button type="button" class="rt-link" title="Скопировать ссылку на этот вопрос">Ссылка на вопрос</button></p>';
+    ans.innerHTML = h;
+    ans.classList.remove("rt-in"); void ans.offsetWidth; ans.classList.add("rt-in");
+    var cp = ans.querySelector(".copy");
+    if (cp) cp.onclick = function () { copy(t.q, cp, "Скопировано"); };
+    var lk = ans.querySelector(".rt-link");
+    lk.onclick = function () { copy(location.href.split("#")[0] + "#q=" + encodeURIComponent(r[1]), lk, "Ссылка скопирована"); };
+    if (!quiet) history.replaceState(null, "", "#q=" + encodeURIComponent(r[1]));
+    var cb = list.querySelector('button[aria-current]'); if (cb) list.scrollTop = cb.offsetTop - list.clientHeight / 2 + cb.offsetHeight / 2;
+  }
+  function copy(text, btn, done) {
+    var old = btn.textContent;
+    function ok() { btn.textContent = done; setTimeout(function () { btn.textContent = old; }, 1600); }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, function () {}); else ok();
+  }
+  chips.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; topic = b.dataset.t; draw(); };
+  list.onclick = function (e) { var b = e.target.closest("button"); if (!b) return; show(+b.dataset.i); if (window.innerWidth < 900) ans.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  inp.oninput = draw;
+  inp.onkeydown = function (e) { if (e.key === "Enter") { var b = list.querySelector("button"); if (b) show(+b.dataset.i); } };
+  function fromHash() {
+    var m = /#q=(.+)$/.exec(location.hash); if (!m) return false;
+    var name = decodeURIComponent(m[1]);
+    for (var i = 0; i < R.length; i++) if (R[i][1] === name) { topic = "Все"; cur = i; draw(); show(i, true); setTimeout(function () { window.scrollTo(0, root.getBoundingClientRect().top + window.scrollY - 76); }, 50); return true; }
+    return false;
+  }
+  if (!fromHash()) draw();
+  window.addEventListener("hashchange", fromHash);
   document.querySelector("[data-all]").innerHTML = "<table><tr><th>Вопрос</th><th>Источник</th><th>Приём</th><th>Ловушка</th></tr>" +
-    R.map(function (r) { return "<tr><td><a href='" + r[5] + "'>" + r[1] + "</a></td><td>" + r[2].split("|").map(ref).join(" ") + "</td><td>" + r[3] + "</td><td>" + r[4] + "</td></tr>"; }).join("") + "</table>";
+    R.map(function (r) { return "<tr><td><a href='#q=" + encodeURIComponent(r[1]) + "'>" + r[1] + "</a>" + (QS[r[1]] ? ' <span class="rt-badge">SQL</span>' : "") + "</td><td>" + r[2].split("|").map(ref).join(" ") + "</td><td>" + r[3] + "</td><td>" + r[4] + "</td></tr>"; }).join("") + "</table>";
 })();
 </script>
 </body>
